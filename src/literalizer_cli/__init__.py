@@ -480,7 +480,8 @@ def _reject_options_ignored_by_mode(*, mode: str) -> None:
             )
 
 
-def literalize_input(
+# Keep the result type provided by Literalizer's public API.
+def literalize_input(  # noqa: NTR001
     *,
     input_string: str,
     language: Language,
@@ -515,7 +516,8 @@ def literalize_input(
         raise click.ClickException(message=str(object=exc)) from exc
 
 
-def literalize_call_input(
+# Keep the result type provided by Literalizer's public API.
+def literalize_call_input(  # noqa: NTR001
     *,
     input_string: str,
     language: Language,
