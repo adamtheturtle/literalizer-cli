@@ -96,8 +96,8 @@ _OPTION_TO_ENUM: dict[str, Callable[[LanguageCls], type[enum.Enum]]] = {
     "call_style": lambda cls, /: cls.CallStyles,
     "numeric_style": lambda cls, /: cls.NumericStyles,
     "language_version": lambda cls, /: cls.VersionFormats,
-    "annotation_evaluation": lambda _: Python.AnnotationEvaluations,  # noqa: KW003
-    "union_format": lambda _: Python.UnionFormats,  # noqa: KW003
+    "annotation_evaluation": lambda _, /: Python.AnnotationEvaluations,
+    "union_format": lambda _, /: Python.UnionFormats,
 }
 
 
@@ -392,6 +392,7 @@ def _validate_indent(
     context: click.Context,
     parameter: click.Parameter,
     value: str,
+    /,
 ) -> str:
     """Reject indents that would emit malformed source.
 
@@ -423,6 +424,7 @@ def _validate_ref_key(
     context: click.Context,
     parameter: click.Parameter,
     value: str,
+    /,
 ) -> str:
     """Reject a ref key that could never match a mapping key.
 
