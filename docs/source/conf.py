@@ -135,5 +135,3 @@ rst_prolog = f"""
 .. |github-repository| replace:: literalizer-cli
 .. |docker-image| replace:: ghcr.io/adamtheturtle/literalizer-cli
 """
-
-coverage_modules = ["literalizer_cli"]
