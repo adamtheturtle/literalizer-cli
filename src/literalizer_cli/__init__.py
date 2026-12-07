@@ -74,30 +74,30 @@ _REF_CASE_MAP: dict[str, IdentifierCase] = {
 
 # Map from CLI option name to a getter for the enum class.
 _OPTION_TO_ENUM: dict[str, Callable[[LanguageCls], type[enum.Enum]]] = {
-    "sequence_format": lambda cls: cls.SequenceFormats,
-    "set_format": lambda cls: cls.SetFormats,
-    "date_format": lambda cls: cls.DateFormats,
-    "datetime_format": lambda cls: cls.DatetimeFormats,
-    "bytes_format": lambda cls: cls.BytesFormats,
-    "comment_format": lambda cls: cls.CommentFormats,
-    "variable_type_hints": lambda cls: cls.VariableTypeHints,
-    "declaration_style": lambda cls: cls.DeclarationStyles,
-    "dict_entry_style": lambda cls: cls.DictEntryStyles,
-    "dict_format": lambda cls: cls.DictFormats,
-    "float_format": lambda cls: cls.FloatFormats,
-    "integer_format": lambda cls: cls.IntegerFormats,
-    "numeric_literal_suffix": lambda cls: cls.NumericLiteralSuffixes,
-    "numeric_separator": lambda cls: cls.NumericSeparators,
-    "string_format": lambda cls: cls.StringFormats,
-    "trailing_comma": lambda cls: cls.TrailingCommas,
-    "empty_dict_key": lambda cls: cls.EmptyDictKey,
-    "statement_terminator_style": lambda cls: cls.StatementTerminatorStyles,
-    "heterogeneous_strategy": lambda cls: cls.HeterogeneousStrategies,
-    "call_style": lambda cls: cls.CallStyles,
-    "numeric_style": lambda cls: cls.NumericStyles,
-    "language_version": lambda cls: cls.VersionFormats,
-    "annotation_evaluation": lambda _: Python.AnnotationEvaluations,
-    "union_format": lambda _: Python.UnionFormats,
+    "sequence_format": lambda cls, /: cls.SequenceFormats,
+    "set_format": lambda cls, /: cls.SetFormats,
+    "date_format": lambda cls, /: cls.DateFormats,
+    "datetime_format": lambda cls, /: cls.DatetimeFormats,
+    "bytes_format": lambda cls, /: cls.BytesFormats,
+    "comment_format": lambda cls, /: cls.CommentFormats,
+    "variable_type_hints": lambda cls, /: cls.VariableTypeHints,
+    "declaration_style": lambda cls, /: cls.DeclarationStyles,
+    "dict_entry_style": lambda cls, /: cls.DictEntryStyles,
+    "dict_format": lambda cls, /: cls.DictFormats,
+    "float_format": lambda cls, /: cls.FloatFormats,
+    "integer_format": lambda cls, /: cls.IntegerFormats,
+    "numeric_literal_suffix": lambda cls, /: cls.NumericLiteralSuffixes,
+    "numeric_separator": lambda cls, /: cls.NumericSeparators,
+    "string_format": lambda cls, /: cls.StringFormats,
+    "trailing_comma": lambda cls, /: cls.TrailingCommas,
+    "empty_dict_key": lambda cls, /: cls.EmptyDictKey,
+    "statement_terminator_style": lambda cls, /: cls.StatementTerminatorStyles,
+    "heterogeneous_strategy": lambda cls, /: cls.HeterogeneousStrategies,
+    "call_style": lambda cls, /: cls.CallStyles,
+    "numeric_style": lambda cls, /: cls.NumericStyles,
+    "language_version": lambda cls, /: cls.VersionFormats,
+    "annotation_evaluation": lambda _: Python.AnnotationEvaluations,  # noqa: KW003
+    "union_format": lambda _: Python.UnionFormats,  # noqa: KW003
 }
 
 
@@ -115,37 +115,41 @@ def _get_enum_for_option(
 # :class:`LanguageCls`.  Options not in this map are accepted by every
 # language and need no support probe.
 _OPTION_SUPPORT_FLAG: dict[str, Callable[[LanguageCls], bool]] = {
-    "module_name": lambda cls: cls.supports_module_name,
-    "program_name": lambda cls: "program_name" in cls.__dataclass_fields__,
+    "module_name": lambda cls, /: cls.supports_module_name,
+    "program_name": lambda cls, /: "program_name" in cls.__dataclass_fields__,
     "null_constructor_name": (
-        lambda cls: "null_constructor_name" in cls.__dataclass_fields__
+        lambda cls, /: "null_constructor_name" in cls.__dataclass_fields__
     ),
-    "empty_dict_key": lambda cls: cls.supports_empty_dict_key,
-    "call_style": lambda cls: cls.supports_call_style,
-    "default_dict_key_type": (lambda cls: cls.supports_default_dict_key_type),
+    "empty_dict_key": lambda cls, /: cls.supports_empty_dict_key,
+    "call_style": lambda cls, /: cls.supports_call_style,
+    "default_dict_key_type": (
+        lambda cls, /: cls.supports_default_dict_key_type
+    ),
     "default_dict_value_type": (
-        lambda cls: cls.supports_default_dict_value_type
+        lambda cls, /: cls.supports_default_dict_value_type
     ),
     "default_sequence_element_type": (
-        lambda cls: cls.supports_default_sequence_element_type
+        lambda cls, /: cls.supports_default_sequence_element_type
     ),
     "default_set_element_type": (
-        lambda cls: cls.supports_default_set_element_type
+        lambda cls, /: cls.supports_default_set_element_type
     ),
     "default_ordered_map_value_type": (
-        lambda cls: cls.supports_default_ordered_map_value_type
+        lambda cls, /: cls.supports_default_ordered_map_value_type
     ),
     "record_struct_name_prefix": (
-        lambda cls: cls.supports_record_struct_name_prefix
+        lambda cls, /: cls.supports_record_struct_name_prefix
     ),
     "heterogeneous_value_variant_name": (
-        lambda cls: "heterogeneous_value_variant_name" in cls.__dict__
+        lambda cls, /: "heterogeneous_value_variant_name" in cls.__dict__
     ),
     "multiline_raw_string_delimiter_base": (
-        lambda cls: "multiline_raw_string_delimiter_base" in cls.__dict__
+        lambda cls, /: "multiline_raw_string_delimiter_base" in cls.__dict__
     ),
-    "annotation_evaluation": lambda cls: "AnnotationEvaluations" in vars(cls),
-    "union_format": lambda cls: "UnionFormats" in vars(cls),
+    "annotation_evaluation": lambda cls, /: (
+        "AnnotationEvaluations" in vars(cls)
+    ),
+    "union_format": lambda cls, /: "UnionFormats" in vars(cls),
 }
 
 
@@ -155,7 +159,7 @@ def _language_accepts_param(*, lang_cls: LanguageCls, name: str) -> bool:
     return getter is None or getter(lang_cls)
 
 
-def _all_choices_for_option(option_name: str) -> list[str]:
+def _all_choices_for_option(*, option_name: str) -> list[str]:
     """Collect all valid enum member names for an option."""
     members: set[str] = set()
     for lang_cls in ALL_LANGUAGES:
@@ -172,7 +176,7 @@ def _all_choices_for_option(option_name: str) -> list[str]:
     return sorted(members)
 
 
-def _choices_help(label: str, option_name: str) -> str:
+def _choices_help(*, label: str, option_name: str) -> str:
     """Build a help string listing all choices for a language option."""
     choices = ", ".join(
         _all_choices_for_option(option_name=option_name),
