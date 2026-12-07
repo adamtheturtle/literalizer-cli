@@ -18,6 +18,7 @@ project = _pyproject_config.name
 author = _pyproject_config.author
 
 extensions = [
+    "sphinx.ext.coverage",
     "myst_parser",
     "sphinx.ext.intersphinx",
     "sphinx_copybutton",
@@ -134,3 +135,5 @@ rst_prolog = f"""
 .. |github-repository| replace:: literalizer-cli
 .. |docker-image| replace:: ghcr.io/adamtheturtle/literalizer-cli
 """
+
+coverage_modules = ["literalizer_cli"]
