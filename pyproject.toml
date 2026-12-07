@@ -332,7 +332,6 @@ ignore_names = [
     "autoclass_content",
     "autodoc_member_order",
     "copybutton_exclude",
-    "coverage_modules",
     "extensions",
     "html_show_copyright",
     "html_show_sourcelink",
