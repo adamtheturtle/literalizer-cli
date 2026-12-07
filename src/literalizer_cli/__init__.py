@@ -36,7 +36,7 @@ def _installed_literalizer_version() -> str:
     """Return the installed ``literalizer`` version.
 
     Returns:
-        The version, or ``"unknown"`` when the distribution is absent.
+        str: The version, or ``"unknown"`` when the distribution is absent.
     """
     try:
         return version(distribution_name="literalizer")
@@ -405,7 +405,7 @@ def _validate_indent(
         value: The indent string.
 
     Returns:
-        The indent string.
+        str: The validated indent string.
 
     Raises:
         click.BadParameter: If the indent is empty or spans lines.
@@ -434,7 +434,7 @@ def _validate_ref_key(
         value: The ref key.
 
     Returns:
-        The ref key.
+        str: The validated ref key.
 
     Raises:
         click.BadParameter: If the key is empty or only whitespace.
@@ -463,6 +463,9 @@ def _reject_options_ignored_by_mode(*, mode: str) -> None:
 
     Silently ignoring them hides a mistake: the command succeeds and prints
     output that does not reflect what was asked for.
+
+    Args:
+        mode: The selected command mode.
 
     Raises:
         click.UsageError: If an option is set that the mode ignores.
