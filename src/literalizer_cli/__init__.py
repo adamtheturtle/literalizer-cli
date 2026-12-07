@@ -36,7 +36,7 @@ def _installed_literalizer_version() -> str:
     """Return the installed ``literalizer`` version.
 
     Returns:
-        str: The version, or ``"unknown"`` when the distribution is absent.
+        The version, or ``"unknown"`` when the distribution is absent.
     """
     try:
         return version(distribution_name="literalizer")
@@ -405,7 +405,7 @@ def _validate_indent(
         value: The indent string.
 
     Returns:
-        str: The validated indent string.
+        The validated indent string.
 
     Raises:
         click.BadParameter: If the indent is empty or spans lines.
@@ -434,7 +434,7 @@ def _validate_ref_key(
         value: The ref key.
 
     Returns:
-        str: The validated ref key.
+        The validated ref key.
 
     Raises:
         click.BadParameter: If the key is empty or only whitespace.
