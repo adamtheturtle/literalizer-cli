@@ -38,7 +38,7 @@ class ExceptionCase:
     variable_form: NewVariable | ExistingVariable | None
 
 
-def test_help(file_regression: FileRegressionFixture) -> None:
+def test_help(*, file_regression: FileRegressionFixture) -> None:
     """Expected help text is shown.
 
     This help text is defined in files.
@@ -526,6 +526,7 @@ def test_invalid_yaml_is_shown_cleanly() -> None:
     ),
 )
 def test_literalizer_exceptions_are_wrapped_as_click_exceptions(
+    *,
     case: ExceptionCase,
 ) -> None:
     """Real literalizer exceptions are surfaced as Click exceptions."""
@@ -1917,6 +1918,7 @@ def test_heterogeneous_value_variant_name_unsupported() -> None:
     ],
 )
 def test_invalid_new_variable_name(
+    *,
     variable_name: str,
     reason: str,
 ) -> None:
@@ -2189,6 +2191,7 @@ def test_every_library_exception_is_caught() -> None:
     ],
 )
 def test_call_options_rejected_in_literal_mode(
+    *,
     args: list[str],
     expected: str,
 ) -> None:
@@ -2221,6 +2224,7 @@ def test_call_options_rejected_in_literal_mode(
     ],
 )
 def test_literal_options_rejected_in_call_mode(
+    *,
     extra: list[str],
     expected: str,
 ) -> None:
@@ -2322,7 +2326,9 @@ def test_default_valued_options_are_not_rejected() -> None:
         ),
     ],
 )
-def test_formatting_options_rejected(args: list[str], expected: str) -> None:
+def test_formatting_options_rejected(
+    *, args: list[str], expected: str
+) -> None:
     """Values that would emit malformed output are refused."""
     runner = CliRunner()
     result = runner.invoke(
@@ -2341,7 +2347,7 @@ def test_formatting_options_rejected(args: list[str], expected: str) -> None:
     argvalues=["-1", "101", "100000"],
     ids=["negative", "just-over-maximum", "huge"],
 )
-def test_pre_indent_level_is_bounded(level: str) -> None:
+def test_pre_indent_level_is_bounded(*, level: str) -> None:
     """Each level repeats the indent on every line, so the range is
     bounded.
     """
@@ -2379,7 +2385,7 @@ def test_pre_indent_level_upper_bound_is_allowed() -> None:
     argvalues=["", "   ", ",,", " , , "],
     ids=["empty", "whitespace", "commas", "commas-and-spaces"],
 )
-def test_call_params_naming_nothing_is_rejected(call_params: str) -> None:
+def test_call_params_naming_nothing_is_rejected(*, call_params: str) -> None:
     """A value that names no parameter is reported as such.
 
     Falling through left the arity check to say "Expected 0 parameters but
@@ -2417,7 +2423,7 @@ def test_call_params_naming_nothing_is_rejected(call_params: str) -> None:
     argvalues=["", "   \n  "],
     ids=["empty", "whitespace"],
 )
-def test_empty_input_is_rejected(input_format: str, data: str) -> None:
+def test_empty_input_is_rejected(*, input_format: str, data: str) -> None:
     """Empty input is refused the same way whatever the format.
 
     JSON already failed to parse it. YAML produced ``None`` and TOML an
@@ -2443,7 +2449,7 @@ def test_empty_input_is_rejected(input_format: str, data: str) -> None:
     ],
     ids=["json", "yaml"],
 )
-def test_byte_order_mark_is_stripped(input_format: str, data: str) -> None:
+def test_byte_order_mark_is_stripped(*, input_format: str, data: str) -> None:
     """A leading BOM is a decoding artifact, not data.
 
     Windows editors and some HTTP clients add one. The parsers here read
@@ -2526,7 +2532,7 @@ def test_wrapper_does_not_run_on_import() -> None:
     assert "main" in namespace
 
 
-def test_input_file_is_read_instead_of_stdin(tmp_path: Path) -> None:
+def test_input_file_is_read_instead_of_stdin(*, tmp_path: Path) -> None:
     """Input can come from a path, which is awkward to pipe on Windows."""
     source = tmp_path / "data.json"
     _ = source.write_text(data='{"a": 1}', encoding="utf-8")
@@ -2548,7 +2554,7 @@ def test_input_file_is_read_instead_of_stdin(tmp_path: Path) -> None:
     assert result.output == '{\n    "a": 1,\n}\n'
 
 
-def test_empty_input_file_names_the_file(tmp_path: Path) -> None:
+def test_empty_input_file_names_the_file(*, tmp_path: Path) -> None:
     """The message points at the file, not at stdin."""
     source = tmp_path / "empty.json"
     _ = source.write_text(data="", encoding="utf-8")
@@ -2570,7 +2576,7 @@ def test_empty_input_file_names_the_file(tmp_path: Path) -> None:
     assert f"No input data on {source}." in result.output
 
 
-def test_missing_input_file_is_rejected(tmp_path: Path) -> None:
+def test_missing_input_file_is_rejected(*, tmp_path: Path) -> None:
     """A path that does not exist fails before anything is read."""
     runner = CliRunner()
     result = runner.invoke(
@@ -2600,7 +2606,7 @@ def test_missing_input_file_is_rejected(tmp_path: Path) -> None:
     ],
 )
 def test_input_root_key_selects_call_rows(
-    input_format: str, source: str
+    *, input_format: str, source: str
 ) -> None:
     """Call rows can be selected from a mapping in every input format."""
     result = CliRunner().invoke(
@@ -2630,7 +2636,7 @@ def test_input_root_key_selects_call_rows(
     argnames="source",
     argvalues=['{"other": []}', "[]"],
 )
-def test_invalid_input_root_key_is_a_cli_error(source: str) -> None:
+def test_invalid_input_root_key_is_a_cli_error(*, source: str) -> None:
     """Missing keys and non-mapping roots report a clean library error."""
     result = CliRunner().invoke(
         cli=main,
@@ -2685,7 +2691,7 @@ def test_input_root_key_is_rejected_in_literal_mode() -> None:
     ],
 )
 def test_collection_layout_applies_in_both_modes(
-    args: list[str], source: str, expected: str
+    *, args: list[str], source: str, expected: str
 ) -> None:
     """Multiline layout controls nested values and call arguments."""
     result = CliRunner().invoke(
