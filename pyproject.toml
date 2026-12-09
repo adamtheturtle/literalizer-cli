@@ -8,7 +8,7 @@ requires = [
 [project]
 name = "literalizer-cli"
 description = "CLI for literalizer - convert data structures to native language literal syntax."
-readme = { file = "README.rst", content-type = "text/x-rst" }
+readme = { file = "README.md", content-type = "text/markdown" }
 keywords = [
     "cli",
     "literal",

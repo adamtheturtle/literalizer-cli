@@ -185,7 +185,7 @@ jobs:
         with:
           find: (releases/download/)[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?
           replace: ${1}${{ steps.tag_version.outputs.new_tag }}
-          include: README.rst
+          include: README.md
           regex: true
 
       - name: Check Linux binary version was modified
@@ -201,7 +201,7 @@ jobs:
         with:
           find: '(rev: )v[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}(\.[0-9]+)?'
           replace: ${1}${{ steps.calver_stripped.outputs.tag }}
-          include: README.rst
+          include: README.md
           regex: true
 
       - name: Check pre-commit rev was modified
@@ -217,7 +217,7 @@ jobs:
         with:
           find: (github:adamtheturtle/literalizer-cli/)[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?
           replace: ${1}${{ steps.tag_version.outputs.new_tag }}
-          include: README.rst
+          include: README.md
           regex: true
 
       - name: Check Nix flake version was modified
@@ -236,7 +236,7 @@ jobs:
         with:
           commit_message: Replace version in README
           branch: main
-          file_pattern: README.rst VERSION
+          file_pattern: README.md VERSION
           # Error if there are no changes.
           skip_dirty_check: true
 
