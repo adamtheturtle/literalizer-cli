@@ -151,4 +151,4 @@ See the `full documentation <https://adamtheturtle.github.io/literalizer-cli/>`_
    :target: https://github.com/adamtheturtle/literalizer-cli/actions
 .. |PyPI| image:: https://badge.fury.io/py/literalizer-cli.svg
    :target: https://badge.fury.io/py/literalizer-cli
-.. |minimum-python-version| replace:: 3.12
+.. |minimum-python-version| replace:: 3.13
