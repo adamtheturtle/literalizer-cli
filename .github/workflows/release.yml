@@ -328,7 +328,8 @@ jobs:
         with:
           timeout_seconds: 10
           max_attempts: 50
-          command: python -m pip install --dry-run --no-deps literalizer-cli==${{ needs.build.outputs.new_tag }}
+          command: python -m pip install --dry-run --no-deps --python-version 3.13
+            literalizer-cli==${{ needs.build.outputs.new_tag }}
 
       - name: Create requirements file
         run: echo "literalizer-cli==${{ needs.build.outputs.new_tag }}" > requirements.txt
@@ -467,7 +468,8 @@ jobs:
           timeout_seconds: 10
           max_attempts: 50
           shell: bash
-          command: python -m pip install --dry-run --no-deps literalizer-cli==${{ needs.build.outputs.new_tag }}
+          command: python -m pip install --dry-run --no-deps --python-version 3.13
+            literalizer-cli==${{ needs.build.outputs.new_tag }}
 
       - name: Create requirements file
         run: echo "literalizer-cli==${{ needs.build.outputs.new_tag }}" > requirements.txt
