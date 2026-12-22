@@ -799,7 +799,7 @@ wheels = [
 
 [[package]]
 name = "literalizer"
-version = "2026.12.12"
+version = "2026.12.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beartype" },
@@ -809,10 +809,11 @@ dependencies = [
     { name = "ruamel-yaml" },
     { name = "ruamel-yaml-clib", marker = "platform_python_implementation == 'CPython' and sys_platform != 'emscripten'" },
     { name = "tomlkit" },
+    { name = "unopt" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/48/ab/f4a682580a7d136f222185f99b351e87d223c24cd45661d255c2943b42c3/literalizer-2026.12.12.tar.gz", hash = "sha256:fd8e7ea99d51ec84c6bbb32902af6e6be8ed10d12c425feafe8811efc70c1ccf", size = 16094512, upload-time = "2026-12-12T21:23:59.03Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b2/2e/523ee363c1bb5fb0cd4fffd2ba0e3ff7af48bbbe397e1bf0db19cb2bb111/literalizer-2026.12.19.tar.gz", hash = "sha256:8dc375a2bebf5e473f4fd955147182b638a89ef6bd2e90f97d22bda04b349e01", size = 16099050, upload-time = "2026-12-19T02:12:31.887Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8f/c3/9362936b541039599d1b3e99d3284f63125c6a2c9320e2e23c76ad951f0d/literalizer-2026.12.12-py3-none-any.whl", hash = "sha256:9962809c94ff9a3f3025787275199275a07faf7f27b01f7bcb04e39ae7b4403a", size = 1155672, upload-time = "2026-12-12T21:23:56.877Z" },
+    { url = "https://files.pythonhosted.org/packages/92/8d/5d06dc21eb31dfda623127c074cbddd8fe083b4e1b8d76c5fbbb9c396a76/literalizer-2026.12.19-py3-none-any.whl", hash = "sha256:4eef637e13cf6940081b963a392db22c6220d27934f58c66fcc266faab8025ff", size = 1156529, upload-time = "2026-12-19T02:12:29.226Z" },
 ]
 
 [[package]]
@@ -890,7 +891,7 @@ release = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.3.0,<8.6.0" },
-    { name = "literalizer", specifier = "==2026.12.12" },
+    { name = "literalizer", specifier = "==2026.12.19" },
 ]
 
 [package.metadata.requires-dev]
@@ -2441,6 +2442,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz", hash = "sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7", size = 81194, upload-time = "2026-11-04T14:13:23.774Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl", hash = "sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39", size = 14874, upload-time = "2026-11-04T14:13:22.616Z" },
+]
+
+[[package]]
+name = "unopt"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cf/99/82b557594538ac52d8240dec962a8555aeb7da5ba1f664c28a1da58f6b94/unopt-0.3.0.tar.gz", hash = "sha256:7d9de68d44b6390c67727def1ece0f8ebcbfeb8bcf622db11e05e7a0ac8384e4", size = 3808, upload-time = "2026-07-24T04:44:46.018Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a4/6c/c4ff11374270a91c8e20d162a25ee483b9ff37c34a5ac8b50392bd0235f6/unopt-0.3.0-py3-none-any.whl", hash = "sha256:b1fa0fd51c4fdf504add9685b25bd617e0b054f3cc12763edce488a70c4cc7ff", size = 3784, upload-time = "2026-07-24T04:44:45.003Z" },
 ]
 
 [[package]]
