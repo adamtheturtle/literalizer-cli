@@ -11,7 +11,11 @@ import pytest
 from click import ClickException
 from click.testing import CliRunner
 from literalizer import ExistingVariable, InputFormat, Language, NewVariable
-from literalizer.languages import Go, Java, Python, R, Rust
+from literalizer.languages.go import Go
+from literalizer.languages.java import Java
+from literalizer.languages.python import Python
+from literalizer.languages.r import R
+from literalizer.languages.rust import Rust
 from pytest_regressions.file_regression import FileRegressionFixture
 
 import literalizer_cli

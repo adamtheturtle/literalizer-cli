@@ -24,7 +24,8 @@ from literalizer import (
     literalize,
     literalize_call,
 )
-from literalizer.languages import ALL_LANGUAGES, Python
+from literalizer.languages import all_languages
+from literalizer.languages.python import Python
 
 try:
     __version__ = version(distribution_name="literalizer-cli")
@@ -51,7 +52,7 @@ _VERSION_MESSAGE = (
 )
 
 _LANGUAGE_MAP = {
-    lang_cls.__name__.lower(): lang_cls for lang_cls in ALL_LANGUAGES
+    lang_cls.__name__.lower(): lang_cls for lang_cls in all_languages()
 }
 
 _INPUT_FORMATS = ("json", "json5", "yaml", "toml")
@@ -162,7 +163,7 @@ def _language_accepts_param(*, lang_cls: LanguageCls, name: str) -> bool:
 def _all_choices_for_option(*, option_name: str) -> list[str]:
     """Collect all valid enum member names for an option."""
     members: set[str] = set()
-    for lang_cls in ALL_LANGUAGES:
+    for lang_cls in all_languages():
         if not _language_accepts_param(
             lang_cls=lang_cls,
             name=option_name,
@@ -291,7 +292,7 @@ _UNION_FORMAT_HELP = _choices_help(
 def _all_modifier_choices() -> list[str]:
     """Collect every modifier name across all languages."""
     members: set[str] = set()
-    for lang_cls in ALL_LANGUAGES:
+    for lang_cls in all_languages():
         members.update(m.lower() for m in lang_cls.Modifiers.__members__)
     return sorted(members)
 
