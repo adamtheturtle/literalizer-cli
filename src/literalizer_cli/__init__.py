@@ -244,7 +244,9 @@ class _LiteralizeCommand(click.Command):
     """Keep cross-language help off the conversion path."""
 
     def populate_language_help(self) -> None:
-        """Expand choices only when Click or Sphinx renders the options."""
+        """Expand choices only when Click or Sphinx renders the
+        options.
+        """
         for param in self.params:
             if param.help is not None:
                 continue
