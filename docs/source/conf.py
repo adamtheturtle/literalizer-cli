@@ -7,6 +7,11 @@ from packaging.specifiers import Specifier, SpecifierSet
 from packaging.version import Version
 from sphinx_pyproject import SphinxConfig
 
+from literalizer_cli import main, populate_language_help
+
+# Sphinx Click reads option help directly without calling format_options.
+populate_language_help(command=main)
+
 _pyproject_file = Path(__file__).parent.parent.parent / "pyproject.toml"
 _config_overrides: dict[str, str | None] = {"version": None}
 _pyproject_config = SphinxConfig(
