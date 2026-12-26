@@ -7,6 +7,7 @@ import sys
 from collections.abc import Callable
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from typing import override
 
 import click
 import literalizer.exceptions
@@ -24,8 +25,7 @@ from literalizer import (
     literalize,
     literalize_call,
 )
-from literalizer.languages import all_languages
-from literalizer.languages.python import Python
+from literalizer.languages import BuiltinLanguage, all_languages
 
 try:
     __version__ = version(distribution_name="literalizer-cli")
@@ -51,8 +51,15 @@ _VERSION_MESSAGE = (
     f"%(prog)s %(version)s (literalizer {_installed_literalizer_version()})"
 )
 
+# Preserve the CLI spellings that differ from the registry IDs.
+_CLI_NAMES = {
+    BuiltinLanguage.COMMON_LISP: "commonlisp",
+    BuiltinLanguage.OBJECTIVE_C: "objectivec",
+    BuiltinLanguage.VB: "visualbasic",
+}
 _LANGUAGE_MAP = {
-    lang_cls.__name__.lower(): lang_cls for lang_cls in all_languages()
+    _CLI_NAMES.get(backend, backend.language_id): backend
+    for backend in BuiltinLanguage
 }
 
 _INPUT_FORMATS = ("json", "json5", "yaml", "toml")
@@ -97,8 +104,6 @@ _OPTION_TO_ENUM: dict[str, Callable[[LanguageCls], type[enum.Enum]]] = {
     "call_style": lambda cls, /: cls.CallStyles,
     "numeric_style": lambda cls, /: cls.NumericStyles,
     "language_version": lambda cls, /: cls.VersionFormats,
-    "annotation_evaluation": lambda _, /: Python.AnnotationEvaluations,
-    "union_format": lambda _, /: Python.UnionFormats,
 }
 
 
@@ -108,6 +113,14 @@ def _get_enum_for_option(
     option_name: str,
 ) -> type[enum.Enum]:
     """Get the enum class for a language option."""
+    if option_name in {"annotation_evaluation", "union_format"}:
+        # Load the Python module only for Python-specific options.
+        # pylint: disable-next=import-outside-toplevel
+        from literalizer.languages.python import Python  # noqa: PLC0415
+
+        if option_name == "annotation_evaluation":
+            return Python.AnnotationEvaluations
+        return Python.UnionFormats
     return _OPTION_TO_ENUM[option_name](lang_cls)
 
 
@@ -191,102 +204,32 @@ def _choices_help(*, label: str, option_name: str) -> str:
     )
 
 
-_SEQUENCE_FORMAT_HELP = _choices_help(
-    label="Sequence format",
-    option_name="sequence_format",
-)
-_SET_FORMAT_HELP = _choices_help(
-    label="Set format",
-    option_name="set_format",
-)
-_DATE_FORMAT_HELP = _choices_help(
-    label="Date format",
-    option_name="date_format",
-)
-_DATETIME_FORMAT_HELP = _choices_help(
-    label="Datetime format",
-    option_name="datetime_format",
-)
-_BYTES_FORMAT_HELP = _choices_help(
-    label="Bytes format",
-    option_name="bytes_format",
-)
-_COMMENT_FORMAT_HELP = _choices_help(
-    label="Comment format",
-    option_name="comment_format",
-)
-_VARIABLE_TYPE_HINTS_HELP = _choices_help(
-    label="Variable type hints",
-    option_name="variable_type_hints",
-)
-_DECLARATION_STYLE_HELP = _choices_help(
-    label="Declaration style",
-    option_name="declaration_style",
-)
-_DICT_ENTRY_STYLE_HELP = _choices_help(
-    label="Dict entry style",
-    option_name="dict_entry_style",
-)
-_DICT_FORMAT_HELP = _choices_help(
-    label="Dict format",
-    option_name="dict_format",
-)
-_FLOAT_FORMAT_HELP = _choices_help(
-    label="Float format",
-    option_name="float_format",
-)
-_INTEGER_FORMAT_HELP = _choices_help(
-    label="Integer format",
-    option_name="integer_format",
-)
-_NUMERIC_LITERAL_SUFFIX_HELP = _choices_help(
-    label="Numeric literal suffix",
-    option_name="numeric_literal_suffix",
-)
-_NUMERIC_SEPARATOR_HELP = _choices_help(
-    label="Numeric separator",
-    option_name="numeric_separator",
-)
-_STRING_FORMAT_HELP = _choices_help(
-    label="String format",
-    option_name="string_format",
-)
-_TRAILING_COMMA_HELP = _choices_help(
-    label="Trailing comma",
-    option_name="trailing_comma",
-)
-_EMPTY_DICT_KEY_HELP = _choices_help(
-    label="Empty dict key handling",
-    option_name="empty_dict_key",
-)
-_STATEMENT_TERMINATOR_STYLE_HELP = _choices_help(
-    label="Statement terminator style",
-    option_name="statement_terminator_style",
-)
-_HETEROGENEOUS_STRATEGY_HELP = _choices_help(
-    label="Heterogeneous-collection strategy",
-    option_name="heterogeneous_strategy",
-)
-_CALL_STYLE_HELP = _choices_help(
-    label="Call style",
-    option_name="call_style",
-)
-_NUMERIC_STYLE_HELP = _choices_help(
-    label="Numeric style",
-    option_name="numeric_style",
-)
-_LANGUAGE_VERSION_HELP = _choices_help(
-    label="Target language version",
-    option_name="language_version",
-)
-_ANNOTATION_EVALUATION_HELP = _choices_help(
-    label="Annotation evaluation",
-    option_name="annotation_evaluation",
-)
-_UNION_FORMAT_HELP = _choices_help(
-    label="Union annotation format",
-    option_name="union_format",
-)
+_OPTION_LABELS = {
+    "sequence_format": "Sequence format",
+    "set_format": "Set format",
+    "date_format": "Date format",
+    "datetime_format": "Datetime format",
+    "bytes_format": "Bytes format",
+    "comment_format": "Comment format",
+    "variable_type_hints": "Variable type hints",
+    "declaration_style": "Declaration style",
+    "dict_entry_style": "Dict entry style",
+    "dict_format": "Dict format",
+    "float_format": "Float format",
+    "integer_format": "Integer format",
+    "numeric_literal_suffix": "Numeric literal suffix",
+    "numeric_separator": "Numeric separator",
+    "string_format": "String format",
+    "trailing_comma": "Trailing comma",
+    "empty_dict_key": "Empty dict key handling",
+    "statement_terminator_style": "Statement terminator style",
+    "heterogeneous_strategy": "Heterogeneous-collection strategy",
+    "call_style": "Call style",
+    "numeric_style": "Numeric style",
+    "language_version": "Target language version",
+    "annotation_evaluation": "Annotation evaluation",
+    "union_format": "Union annotation format",
+}
 
 
 def _all_modifier_choices() -> list[str]:
@@ -297,10 +240,33 @@ def _all_modifier_choices() -> list[str]:
     return sorted(members)
 
 
-_MODIFIER_HELP = (
-    "Declaration modifier (language-specific, repeatable). "
-    f"Choices: {', '.join(_all_modifier_choices())}."
-)
+class _LiteralizeCommand(click.Command):
+    """Keep cross-language help off the conversion path."""
+
+    def populate_language_help(self) -> None:
+        """Expand choices only when Click or Sphinx renders the
+        options.
+        """
+        for param in self.params:
+            if param.help is not None:
+                continue
+            if param.name == "modifiers":
+                param.help = (
+                    "Declaration modifier (language-specific, repeatable). "
+                    f"Choices: {', '.join(_all_modifier_choices())}."
+                )
+            else:
+                param.help = _choices_help(
+                    label=_OPTION_LABELS[param.name], option_name=param.name
+                )
+
+    @override
+    def format_options(
+        self, ctx: click.Context, formatter: click.HelpFormatter
+    ) -> None:
+        """Expand option choices before Click formats them."""
+        self.populate_language_help()
+        super().format_options(ctx=ctx, formatter=formatter)
 
 
 def _resolve_modifiers(
@@ -566,7 +532,7 @@ def literalize_call_input(
         raise click.ClickException(message=str(object=exc)) from exc
 
 
-@click.command(name="literalize")
+@click.command(name="literalize", cls=_LiteralizeCommand)
 @click.version_option(version=__version__, message=_VERSION_MESSAGE)
 @click.option(
     "--language",
@@ -626,133 +592,36 @@ def literalize_call_input(
     "--modifier",
     "modifiers",
     multiple=True,
-    help=_MODIFIER_HELP,
 )
 @click.option(
     "--wrap-in-file/--no-wrap-in-file",
     default=False,
     help="Wrap output as a complete, valid source file.",
 )
-@click.option(
-    "--sequence-format",
-    default=None,
-    help=_SEQUENCE_FORMAT_HELP,
-)
-@click.option(
-    "--set-format",
-    default=None,
-    help=_SET_FORMAT_HELP,
-)
-@click.option(
-    "--date-format",
-    default=None,
-    help=_DATE_FORMAT_HELP,
-)
-@click.option(
-    "--datetime-format",
-    default=None,
-    help=_DATETIME_FORMAT_HELP,
-)
-@click.option(
-    "--bytes-format",
-    default=None,
-    help=_BYTES_FORMAT_HELP,
-)
-@click.option(
-    "--comment-format",
-    default=None,
-    help=_COMMENT_FORMAT_HELP,
-)
-@click.option(
-    "--variable-type-hints",
-    default=None,
-    help=_VARIABLE_TYPE_HINTS_HELP,
-)
-@click.option(
-    "--declaration-style",
-    default=None,
-    help=_DECLARATION_STYLE_HELP,
-)
-@click.option(
-    "--dict-entry-style",
-    default=None,
-    help=_DICT_ENTRY_STYLE_HELP,
-)
-@click.option(
-    "--dict-format",
-    default=None,
-    help=_DICT_FORMAT_HELP,
-)
-@click.option(
-    "--float-format",
-    default=None,
-    help=_FLOAT_FORMAT_HELP,
-)
-@click.option(
-    "--integer-format",
-    default=None,
-    help=_INTEGER_FORMAT_HELP,
-)
-@click.option(
-    "--numeric-literal-suffix",
-    default=None,
-    help=_NUMERIC_LITERAL_SUFFIX_HELP,
-)
-@click.option(
-    "--numeric-separator",
-    default=None,
-    help=_NUMERIC_SEPARATOR_HELP,
-)
-@click.option(
-    "--string-format",
-    default=None,
-    help=_STRING_FORMAT_HELP,
-)
-@click.option(
-    "--trailing-comma",
-    default=None,
-    help=_TRAILING_COMMA_HELP,
-)
-@click.option(
-    "--empty-dict-key",
-    default=None,
-    help=_EMPTY_DICT_KEY_HELP,
-)
-@click.option(
-    "--statement-terminator-style",
-    default=None,
-    help=_STATEMENT_TERMINATOR_STYLE_HELP,
-)
-@click.option(
-    "--heterogeneous-strategy",
-    default=None,
-    help=_HETEROGENEOUS_STRATEGY_HELP,
-)
-@click.option(
-    "--call-style",
-    default=None,
-    help=_CALL_STYLE_HELP,
-)
-@click.option(
-    "--numeric-style",
-    default=None,
-    help=_NUMERIC_STYLE_HELP,
-)
-@click.option(
-    "--language-version",
-    default=None,
-    help=_LANGUAGE_VERSION_HELP,
-)
-@click.option(
-    "--annotation-evaluation",
-    default=None,
-    help=_ANNOTATION_EVALUATION_HELP,
-)
-@click.option(
-    "--union-format",
-    default=None,
-    help=_UNION_FORMAT_HELP,
-)
+@click.option("--sequence-format", default=None)
+@click.option("--set-format", default=None)
+@click.option("--date-format", default=None)
+@click.option("--datetime-format", default=None)
+@click.option("--bytes-format", default=None)
+@click.option("--comment-format", default=None)
+@click.option("--variable-type-hints", default=None)
+@click.option("--declaration-style", default=None)
+@click.option("--dict-entry-style", default=None)
+@click.option("--dict-format", default=None)
+@click.option("--float-format", default=None)
+@click.option("--integer-format", default=None)
+@click.option("--numeric-literal-suffix", default=None)
+@click.option("--numeric-separator", default=None)
+@click.option("--string-format", default=None)
+@click.option("--trailing-comma", default=None)
+@click.option("--empty-dict-key", default=None)
+@click.option("--statement-terminator-style", default=None)
+@click.option("--heterogeneous-strategy", default=None)
+@click.option("--call-style", default=None)
+@click.option("--numeric-style", default=None)
+@click.option("--language-version", default=None)
+@click.option("--annotation-evaluation", default=None)
+@click.option("--union-format", default=None)
 @click.option(
     "--qualified-import",
     "qualified_imports",
@@ -978,7 +847,7 @@ def main(
         raise click.UsageError(
             message=f"No input data on {source_description}.",
         )
-    lang_cls = _LANGUAGE_MAP[language]
+    lang_cls = _LANGUAGE_MAP[language].load()
 
     lang_kwargs: dict[str, str | enum.Enum | tuple[tuple[str, str], ...]] = {}
     cli_language_options = {

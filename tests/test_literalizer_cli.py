@@ -1,6 +1,8 @@
 """Tests for literalizer_cli."""
 
 import runpy
+import subprocess
+import sys
 import textwrap
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,6 +42,37 @@ class ExceptionCase:
     language: Language
     expected: str
     variable_form: NewVariable | ExistingVariable | None
+
+
+@pytest.mark.parametrize(
+    argnames=("args", "expected"),
+    argvalues=[
+        (["--version"], []),
+        (["--language", "go"], ["literalizer.languages.go"]),
+        (["--language", "visualbasic"], ["literalizer.languages.vb"]),
+    ],
+)
+def test_backend_imports(*, args: list[str], expected: list[str]) -> None:
+    """Check language imports in a fresh interpreter."""
+    script = textwrap.dedent(
+        text="""\
+        import sys
+        from literalizer_cli import main
+
+        main(standalone_mode=False)
+        for name in sys.modules:
+            if name.startswith("literalizer.languages."):
+                print(name, file=sys.stderr)
+        """,
+    )
+    result = subprocess.run(  # noqa: S603
+        args=[sys.executable, "-c", script, *args],
+        input="1",
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stderr.splitlines() == expected
 
 
 def test_help(*, file_regression: FileRegressionFixture) -> None:
