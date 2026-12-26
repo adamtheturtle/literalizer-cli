@@ -240,29 +240,30 @@ def _all_modifier_choices() -> list[str]:
     return sorted(members)
 
 
-def populate_language_help(*, command: click.Command) -> None:
-    """Expand choices only when Click or Sphinx renders the options."""
-    for param in command.params:
-        if param.name == "modifiers":
-            param.help = (
-                "Declaration modifier (language-specific, repeatable). "
-                f"Choices: {', '.join(_all_modifier_choices())}."
-            )
-        elif param.name in _OPTION_LABELS:
-            param.help = _choices_help(
-                label=_OPTION_LABELS[param.name], option_name=param.name
-            )
-
-
 class _LiteralizeCommand(click.Command):
     """Keep cross-language help off the conversion path."""
+
+    def populate_language_help(self) -> None:
+        """Expand choices only when Click or Sphinx renders the options."""
+        for param in self.params:
+            if param.help is not None:
+                continue
+            if param.name == "modifiers":
+                param.help = (
+                    "Declaration modifier (language-specific, repeatable). "
+                    f"Choices: {', '.join(_all_modifier_choices())}."
+                )
+            else:
+                param.help = _choices_help(
+                    label=_OPTION_LABELS[param.name], option_name=param.name
+                )
 
     @override
     def format_options(
         self, ctx: click.Context, formatter: click.HelpFormatter
     ) -> None:
         """Expand option choices before Click formats them."""
-        populate_language_help(command=self)
+        self.populate_language_help()
         super().format_options(ctx=ctx, formatter=formatter)
 
 
